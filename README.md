@@ -7,7 +7,7 @@ Item Picker lets you scoop up sticks, stones and other small items around you wi
 
 > **Heads-up for existing users:** There's no free option anymore. Every item you pick up with the hotkey costs calories, and the cost goes up with the item's weight and how far away it was. You choose how much with the CALORIE COST presets below.
 
-Item Picker was originally made by [DigitalZombie (DZ)](https://github.com/DigitalzombieTLD). DZ handed it over, and it's now maintained and updated by leatherneck6017.
+Item Picker was originally made by [DigitalZombie (DZ)](https://github.com/DigitalzombieTLD). He's handed it over, and I'll be maintaining it now.
 
 ## Features
 
