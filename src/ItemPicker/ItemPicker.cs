@@ -1,10 +1,9 @@
 using MelonLoader;
 using MelonLoader.Utils;
 using UnityEngine;
-using Il2CppInterop;
-using Il2CppInterop.Runtime.Injection; 
-using System.Collections;
 using Il2Cpp;
+using System.Text.RegularExpressions;
+using Il2CppTLD.IntBackedUnit;
 
 
 namespace ItemPicker
@@ -13,8 +12,18 @@ namespace ItemPicker
 	{
         public static GameObject playerObject;
         public static int layerMask = 0;
-        public static int stoneCounter = 0, stickCounter = 0, customCounter = 0;
-        public static List<string> customItems = new List<string>();
+
+        private const string CloneSuffix = "(Clone)";
+
+        // custom list patterns, compiled once when the list loads
+        private static readonly List<Regex> customPatterns = new List<Regex>();
+
+        private class PickedType
+        {
+            public string prefabName;
+            public string displayName;
+            public int count;
+        }
 
         public override void OnInitializeMelon()
 		{
@@ -33,80 +42,148 @@ namespace ItemPicker
                 vp_FPSPlayer player = GameManager.GetVpFPSPlayer();
                 if (player == null || player.Controller == null || player.Controller.m_Controller == null) return;
 
+                Vector3 playerPosition = player.transform.position;
                 RaycastHit[] sphereTargethit;
-                sphereTargethit = Physics.SphereCastAll(player.transform.position, Settings.options.pickupRadius, player.transform.TransformDirection(Vector3.down), player.Controller.m_Controller.height * 0.8f, layerMask);
+                sphereTargethit = Physics.SphereCastAll(playerPosition, Settings.options.pickupRadius, player.transform.TransformDirection(Vector3.down), player.Controller.m_Controller.height * 0.8f, layerMask);
 
-                foreach (RaycastHit foo in sphereTargethit)
+                PlayerManager playerManager = GameManager.GetPlayerManagerComponent();
+                bool pickSticks = Settings.options.pickupChoice == 0 || Settings.options.pickupChoice == 2;
+                bool pickStones = Settings.options.pickupChoice == 1 || Settings.options.pickupChoice == 2;
+                bool pickCustom = Settings.options.pickUpAdditionalItems && customPatterns.Count > 0;
+
+                // an item with several colliders shows up more than once in the hits
+                HashSet<int> seen = new HashSet<int>();
+                List<PickedType> pickedTypes = new List<PickedType>();
+                int stickCounter = 0, stoneCounter = 0, customCounter = 0;
+                float calorieCost = 0f;
+
+                foreach (RaycastHit hit in sphereTargethit)
                 {
-                    GearItem foundItem = foo.transform.gameObject.GetComponent<GearItem>();
+                    GearItem foundItem = hit.transform.gameObject.GetComponent<GearItem>();
 
-                    if (foundItem && foundItem.enabled)
-                    {
-                        if (foundItem.name.Contains("GEAR_Stick") && !foundItem.m_InPlayerInventory && (Settings.options.pickupChoice == 0 || Settings.options.pickupChoice == 2))
-                        {
-                            
-                            GameManager.GetPlayerManagerComponent().ProcessPickupItemInteraction(foundItem, false, false, false);
-                            stickCounter++;
-                        }
+                    if (!foundItem || !foundItem.enabled || foundItem.m_InPlayerInventory) continue;
+                    if (!seen.Add(foundItem.GetInstanceID())) continue;
 
-                        if (foundItem.name.Contains("GEAR_Stone") && !foundItem.m_InPlayerInventory && (Settings.options.pickupChoice == 1 || Settings.options.pickupChoice == 2))
-                        {
-                       
-                            GameManager.GetPlayerManagerComponent().ProcessPickupItemInteraction(foundItem, false, false, false);
-                            stoneCounter++;
-                        }
+                    string prefabName = StripCloneSuffix(foundItem.name);
+                    bool isStick = pickSticks && prefabName.Contains("GEAR_Stick");
+                    bool isStone = !isStick && pickStones && prefabName.Contains("GEAR_Stone");
+                    bool isCustom = !isStick && !isStone && pickCustom && MatchesCustomList(prefabName);
+                    if (!isStick && !isStone && !isCustom) continue;
 
-                        if (customItems.Contains(foundItem.name) && !foundItem.m_InPlayerInventory && Settings.options.pickUpAdditionalItems == true)
-                        {
-                       
-                            GameManager.GetPlayerManagerComponent().ProcessPickupItemInteraction(foundItem, false, false, false);
-                            customCounter++;
-                        }
-                    }
+                    // read weight and distance before the item moves into the inventory
+                    float weightKg = GetWeightKg(foundItem);
+                    float distance = Vector3.Distance(playerPosition, foundItem.transform.position);
+                    string displayName = foundItem.GetBasicDisplayNameForInventoryInterfaces();
+
+                    playerManager.ProcessPickupItemInteraction(foundItem, false, false, false);
+
+                    if (isStick) stickCounter++;
+                    else if (isStone) stoneCounter++;
+                    else customCounter++;
+
+                    calorieCost += Settings.options.calorieCostBase
+                        + weightKg * Settings.options.calorieCostPerKg
+                        + distance * Settings.options.calorieCostPerMeter;
+
+                    AddToPickedTypes(pickedTypes, prefabName, displayName);
                 }
 
-                int calorieCost = 0;
                 int itemCount = stickCounter + stoneCounter + customCounter;
+                if (itemCount == 0) return;
 
-                if (itemCount != 0 && Settings.options.calorieCost != 0)
+                int calories = Mathf.RoundToInt(calorieCost);
+                Hunger hunger = GameManager.GetHungerComponent();
+                if (calories > 0 && hunger != null)
                 {
-                    calorieCost = itemCount * Settings.options.calorieCost;
-                    GameManager.GetHungerComponent().RemoveReserveCalories(calorieCost);
+                    hunger.RemoveReserveCalories(calories);
                 }
 
-                if (itemCount != 0)
+                MelonLogger.Msg("Picked up " + stickCounter + " sticks, " + stoneCounter + " stones and " + customCounter + " custom list items in radius of " + Settings.options.pickupRadius + " meter and spent " + calories + " calories.");
+
+                if (Settings.options.showPickupMessages)
                 {
-                    MelonLogger.Msg("Picked up " + stickCounter + " sticks and " + stoneCounter + " stones in radius of " + Settings.options.pickupRadius + " meter and spent " + calorieCost + " calories.");
-
-                    if (Settings.options.pickUpAdditionalItems && customCounter != 0)
-                    {
-                        MelonLogger.Msg("Oh and " + customCounter + " items from your custom list also!");
-                    }
+                    ShowPickupMessages(pickedTypes);
                 }
-
-                customCounter = 0;
-                stoneCounter = 0;
-                stickCounter = 0;
             }
         }
+
+        private static void AddToPickedTypes(List<PickedType> pickedTypes, string prefabName, string displayName)
+        {
+            foreach (PickedType type in pickedTypes)
+            {
+                if (string.Equals(type.prefabName, prefabName, StringComparison.OrdinalIgnoreCase))
+                {
+                    type.count++;
+                    return;
+                }
+            }
+            pickedTypes.Add(new PickedType { prefabName = prefabName, displayName = displayName, count = 1 });
+        }
+
+        // the same banner vanilla uses, one line per item type like "+6 STICK"
+        private static void ShowPickupMessages(List<PickedType> pickedTypes)
+        {
+            string header = Localization.Get("GAMEPLAY_LogItemFound");
+            foreach (PickedType type in pickedTypes)
+            {
+                string name = string.IsNullOrEmpty(type.displayName) ? type.prefabName : type.displayName;
+                GearMessage.AddMessage(type.prefabName, header, "+" + type.count + " " + name.ToUpperInvariant());
+            }
+        }
+
+        private static float GetWeightKg(GearItem item)
+        {
+            try
+            {
+                ItemWeight weight = item.GetItemWeightKG(false);
+                return Mathf.Max(0f, weight.ToQuantity(1f));
+            }
+            catch (Exception e)
+            {
+                MelonLogger.Warning("Couldn't read the weight of " + item.name + ": " + e.Message);
+                return 0f;
+            }
+        }
+
+        private static bool MatchesCustomList(string prefabName)
+        {
+            foreach (Regex pattern in customPatterns)
+            {
+                if (pattern.IsMatch(prefabName)) return true;
+            }
+            return false;
+        }
+
+        internal static string StripCloneSuffix(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return "";
+            name = name.Trim();
+            while (name.EndsWith(CloneSuffix, StringComparison.Ordinal))
+            {
+                name = name.Substring(0, name.Length - CloneSuffix.Length).TrimEnd();
+            }
+            return name;
+        }
+
         public static void loadCustomItemList()
         {
-            customItems.Clear();
+            customPatterns.Clear();
 
             string listPath = Path.Combine(MelonEnvironment.ModsDirectory, "ItemPicker", "ItemPickerCustomList.txt");
 
             if (File.Exists(listPath) && Settings.options.pickUpAdditionalItems)
             {
-                using (StreamReader sr = File.OpenText(listPath))
+                foreach (string rawLine in File.ReadAllLines(listPath))
                 {
-                    while (!sr.EndOfStream)
-                    {
-                        customItems.Add(sr.ReadLine());
-                    }
-                    sr.Close();
+                    string line = StripCloneSuffix(rawLine);
+                    if (line.Length == 0 || line.StartsWith("#", StringComparison.Ordinal)) continue;
+
+                    // * in a line matches any text, everything else is literal
+                    string pattern = "^" + Regex.Escape(line).Replace("\\*", ".*") + "$";
+                    customPatterns.Add(new Regex(pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
                 }
 
-                MelonLogger.Msg("Loaded custom list with " + customItems.Count + " items");
+                MelonLogger.Msg("Loaded custom list with " + customPatterns.Count + " items");
             }
         }
     }

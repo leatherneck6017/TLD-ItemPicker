@@ -30,10 +30,20 @@ namespace ItemPicker
 		[Slider(0f, 25f)]
 		public float pickupRadius = 2.0f;
 
-		[Name("Pickup calorie cost")]
-		[Description("Calorie penalty for picking up a single stick/stone (multiplied if more than one items gets picked up)")]
-		[Slider(0, 25)]
-		public int calorieCost = 5;
+		[Name("BASE CALORIE COST")]
+		[Description("CALORIES SPENT FOR EACH ITEM YOU PICK UP, BEFORE WEIGHT AND DISTANCE")]
+		[Slider(1f, 25f)]
+		public float calorieCostBase = 2f;
+
+		[Name("CALORIE COST PER KG")]
+		[Description("EXTRA CALORIES FOR EACH KG THE PICKED UP ITEM WEIGHS")]
+		[Slider(0.1f, 50f)]
+		public float calorieCostPerKg = 10f;
+
+		[Name("CALORIE COST PER METER")]
+		[Description("EXTRA CALORIES FOR EACH METER BETWEEN YOU AND THE PICKED UP ITEM")]
+		[Slider(0.1f, 10f)]
+		public float calorieCostPerMeter = 1f;
 
 		[Name("Enable custom item list")]
 		[Description("Picks up any (valid) item listed in the ItemPickerCustomList.txt")]
@@ -44,6 +54,10 @@ namespace ItemPicker
 		[Name("Skip inspection on pick up")]
 		[Description("Skips inspection on (manual) pick up and puts item directly into your inventory (sticks/stones)")]
 		public bool skipInspect = false;
+
+		[Name("SHOW PICKUP MESSAGES")]
+		[Description("SHOWS THE GAME'S PICKUP BANNER FOR EACH TYPE OF ITEM YOU PICKED UP, LIKE +6 STICK")]
+		public bool showPickupMessages = true;
 
 		[Name("Skip every item inspection")]
 		[Description("Skips inspection on (manual) pick up for all \"GEAR_\" items (Warning: untested!)")]
