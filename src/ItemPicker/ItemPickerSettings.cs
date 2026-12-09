@@ -125,6 +125,29 @@ namespace ItemPicker
 
     internal static class Settings
     {
+        private static readonly string[] customListTemplate =
+        {
+            "# Item Picker custom list",
+            "# One item per line, using the gear name (e.g. GEAR_Stick).",
+            "# * matches any text, so GEAR_Cattail* picks up every cattail type.",
+            "# Not case sensitive. Lines starting with # are ignored.",
+            "# Turn on ENABLE CUSTOM ITEM LIST in OPTIONS > MOD SETTINGS > ITEM PICKER.",
+        };
+
+        // write a starter list with instructions only, never over an existing one
+        private static void CreateCustomListTemplate(string path)
+        {
+            try
+            {
+                if (File.Exists(path)) return;
+                File.WriteAllLines(path, customListTemplate);
+            }
+            catch (Exception e)
+            {
+                MelonLogger.Warning("Couldn't create ItemPickerCustomList.txt: " + e.GetBaseException().Message);
+            }
+        }
+
         public static ItemPickerSettingsMain options;
 
         public static void OnLoad()
@@ -141,6 +164,7 @@ namespace ItemPicker
             string listLegacy = Path.Combine(MelonEnvironment.ModsDirectory, "ItemPickerCustomList.txt");
             if (File.Exists(listLegacy) && !File.Exists(listDest))
                 File.Move(listLegacy, listDest);
+            CreateCustomListTemplate(listDest);
             try
             {
                 options = new ItemPickerSettingsMain();

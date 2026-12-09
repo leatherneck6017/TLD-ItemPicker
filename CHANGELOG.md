@@ -2,6 +2,12 @@
 
 All notable changes to **Item Picker** will be documented in this file.
 
+## [1.1.1] - 09-Dec-26
+
+### Added
+
+- If `Mods/ItemPicker/ItemPickerCustomList.txt` doesn't exist, the mod now creates it for you, with a few commented lines explaining how the list works. An existing list is never overwritten.
+
 ## [1.1.0] - 09-Dec-26
 
 ### Added

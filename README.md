@@ -79,7 +79,7 @@ If you used an older version, your old `Mods/ItemPicker.json` and `Mods/ItemPick
 <details><summary>Instructions</summary>
 
 1. Download the latest release and extract it.
-2. Copy `ItemPicker.dll` into your game's `Mods` folder (for example, `E:\SteamLibrary\steamapps\common\TheLongDark\Mods`). If you already have an older `ItemPicker.dll` there, replace it. The mod creates its `Mods/ItemPicker` folder and `ItemPicker.json` the first time it runs. If you want to pick up other items, create `ItemPickerCustomList.txt` in that folder yourself. It looks like this:
+2. Copy `ItemPicker.dll` into your game's `Mods` folder (for example, `E:\SteamLibrary\steamapps\common\TheLongDark\Mods`). If you already have an older `ItemPicker.dll` there, replace it. The mod creates its `Mods/ItemPicker` folder and `ItemPicker.json` the first time it runs. If you want to pick up other items, add them to `ItemPickerCustomList.txt` in that folder. The mod creates that file for you, with a few commented instructions, if it doesn't exist yet. It looks like this:
 
    ```
    TheLongDark
