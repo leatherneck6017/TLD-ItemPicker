@@ -29,8 +29,12 @@ namespace ItemPicker
 		{
             if (InputManager.GetKeyDown(InputManager.m_CurrentContext, Settings.options.buttonPickSticks))
             {
+                // no player in the main menu or while loading
+                vp_FPSPlayer player = GameManager.GetVpFPSPlayer();
+                if (player == null || player.Controller == null || player.Controller.m_Controller == null) return;
+
                 RaycastHit[] sphereTargethit;
-                sphereTargethit = Physics.SphereCastAll(GameManager.GetVpFPSPlayer().transform.position, Settings.options.pickupRadius, GameManager.GetVpFPSPlayer().transform.TransformDirection(Vector3.down), GameManager.GetVpFPSPlayer().Controller.m_Controller.height * 0.8f, layerMask);
+                sphereTargethit = Physics.SphereCastAll(player.transform.position, Settings.options.pickupRadius, player.transform.TransformDirection(Vector3.down), player.Controller.m_Controller.height * 0.8f, layerMask);
 
                 foreach (RaycastHit foo in sphereTargethit)
                 {
@@ -70,11 +74,14 @@ namespace ItemPicker
                     GameManager.GetHungerComponent().RemoveReserveCalories(calorieCost);
                 }
 
-                MelonLogger.Msg("Picked up " + stickCounter + " sticks and " + stoneCounter + " stones in radius of " + Settings.options.pickupRadius + " meter and spent " + calorieCost + " calories.");
-
-                if (Settings.options.pickUpAdditionalItems)
+                if (itemCount != 0)
                 {
-                    MelonLogger.Msg("Oh and " + customCounter + " items from your custom list also!");
+                    MelonLogger.Msg("Picked up " + stickCounter + " sticks and " + stoneCounter + " stones in radius of " + Settings.options.pickupRadius + " meter and spent " + calorieCost + " calories.");
+
+                    if (Settings.options.pickUpAdditionalItems && customCounter != 0)
+                    {
+                        MelonLogger.Msg("Oh and " + customCounter + " items from your custom list also!");
+                    }
                 }
 
                 customCounter = 0;

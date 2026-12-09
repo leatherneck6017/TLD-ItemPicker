@@ -14,3 +14,5 @@ All notable changes to **Item Picker** will be documented in this file.
 ### Fixed
 
 - The description for ENABLE CUSTOM ITEM LIST named the wrong file. The list is `ItemPickerCustomList.txt`.
+- Pressing the pick-up key on the main menu no longer logs an error.
+- The pick-up message is only logged when something was actually picked up.
