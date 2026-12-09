@@ -2,7 +2,7 @@
 
 All notable changes to **Item Picker** will be documented in this file.
 
-## Unreleased - 09-Dec-26
+## [1.2.0] - 10-Dec-26
 
 ### Added
 
