@@ -35,8 +35,41 @@ namespace ItemPicker
         }
 
 		
+        // everything one sweep collects, so the banner and calories can wait for the plant harvest
+        private class SweepState
+        {
+            public List<PickedType> pickedTypes = new List<PickedType>();
+            public int stickCounter, stoneCounter, customCounter, plantCounter;
+            public float calorieCost;
+            public float calorieCostBase, calorieCostPerKg, calorieCostPerMeter;
+            public Vector3 startPosition;
+            public List<Harvestable> targets = new List<Harvestable>();
+            public float duration, elapsed;
+        }
+
+        // a plant harvest that is still running its progress bar
+        private static SweepState pending;
+
+        // true only while we call Harvestable.Harvest() ourselves, the patches in Harmony.cs check it
+        internal static bool harvesting;
+        private static bool harvestingSecondary;
+        private static SweepState harvestState;
+        private static float harvestDistance;
+
+        // walking further than this from where the harvest started cancels it
+        private const float MaxHarvestMoveMeters = 2f;
+
+        // a harvest ends a bit early when the game's bar and our timer drift apart by a frame or two
+        private const float BarDriftSeconds = 0.25f;
+
         public override void OnUpdate()
 		{
+            if (pending != null)
+            {
+                UpdatePendingHarvest();
+                return;
+            }
+
             if (InputManager.GetKeyDown(InputManager.m_CurrentContext, Settings.options.buttonPickSticks))
             {
                 // no player in the main menu or while loading
@@ -51,13 +84,13 @@ namespace ItemPicker
                 bool pickSticks = Settings.options.pickupChoice == 0 || Settings.options.pickupChoice == 2;
                 bool pickStones = Settings.options.pickupChoice == 1 || Settings.options.pickupChoice == 2;
                 bool pickCustom = Settings.options.pickUpAdditionalItems && customPatterns.Count > 0;
-                Settings.options.GetCalorieRates(out float calorieCostBase, out float calorieCostPerKg, out float calorieCostPerMeter);
+
+                SweepState state = new SweepState();
+                state.startPosition = playerPosition;
+                Settings.options.GetCalorieRates(out state.calorieCostBase, out state.calorieCostPerKg, out state.calorieCostPerMeter);
 
                 // an item with several colliders shows up more than once in the hits
                 HashSet<int> seen = new HashSet<int>();
-                List<PickedType> pickedTypes = new List<PickedType>();
-                int stickCounter = 0, stoneCounter = 0, customCounter = 0;
-                float calorieCost = 0f;
 
                 foreach (RaycastHit hit in sphereTargethit)
                 {
@@ -80,46 +113,293 @@ namespace ItemPicker
 
                     playerManager.ProcessPickupItemInteraction(foundItem, false, false, false);
 
-                    if (isStick) stickCounter++;
-                    else if (isStone) stoneCounter++;
-                    else customCounter++;
+                    if (isStick) state.stickCounter++;
+                    else if (isStone) state.stoneCounter++;
+                    else state.customCounter++;
 
-                    float itemCost = calorieCostBase + weightKg * calorieCostPerKg + distance * calorieCostPerMeter;
-                    calorieCost += itemCost;
+                    state.calorieCost += state.calorieCostBase + weightKg * state.calorieCostPerKg + distance * state.calorieCostPerMeter;
 
-                    AddToPickedTypes(pickedTypes, prefabName, displayName);
+                    AddToPickedTypes(state.pickedTypes, prefabName, displayName, 1);
                 }
 
-                int itemCount = stickCounter + stoneCounter + customCounter;
-                if (itemCount == 0) return;
+                if (Settings.options.harvestPlants) FindHarvestTargets(state, playerPosition);
 
-                int calories = Mathf.RoundToInt(calorieCost);
-                Hunger hunger = GameManager.GetHungerComponent();
-                if (calories > 0 && hunger != null)
+                if (state.targets.Count > 0 && StartHarvestBar(state))
                 {
-                    hunger.RemoveReserveCalories(calories);
+                    // the banner and calories wait until the harvest is done or cancelled
+                    pending = state;
+                    return;
                 }
 
-                MelonLogger.Msg("Picked up " + stickCounter + " sticks, " + stoneCounter + " stones and " + customCounter + " custom list items in radius of " + Settings.options.pickupRadius + " meter and spent " + calories + " calories.");
+                FinishSweep(state);
+            }
+        }
 
-                if (Settings.options.showPickupMessages)
+        // the sweep's last step: spend the calories, log it and show the one banner
+        private static void FinishSweep(SweepState state)
+        {
+            int itemCount = state.stickCounter + state.stoneCounter + state.customCounter + state.plantCounter;
+            if (itemCount == 0) return;
+
+            int calories = Mathf.RoundToInt(state.calorieCost);
+            Hunger hunger = GameManager.GetHungerComponent();
+            if (calories > 0 && hunger != null)
+            {
+                hunger.RemoveReserveCalories(calories);
+            }
+
+            MelonLogger.Msg("Picked up " + state.stickCounter + " sticks, " + state.stoneCounter + " stones, " + state.customCounter + " custom list items and " + state.plantCounter + " plants in radius of " + Settings.options.pickupRadius + " meter and spent " + calories + " calories.");
+
+            if (Settings.options.showPickupMessages && state.pickedTypes.Count > 0)
+            {
+                ShowPickupMessage(state.pickedTypes, calories);
+            }
+        }
+
+        // Harvestables in range that aren't harvested yet and that you carry the tool for
+        private static void FindHarvestTargets(SweepState state, Vector3 playerPosition)
+        {
+            var all = HarvestableManager.m_Harvestables;
+            if (all == null) return;
+
+            float radius = Settings.options.pickupRadius;
+            List<string> missingToolTexts = new List<string>();
+            bool missingTool = false;
+
+            for (int i = 0; i < all.Count; i++)
+            {
+                Harvestable harvestable = all[i];
+                if (!harvestable || harvestable.IsHarvested() || !harvestable.gameObject.activeInHierarchy) continue;
+                if (Vector3.Distance(playerPosition, harvestable.transform.position) > radius) continue;
+
+                // same check the game's hold interaction does before it lets you start
+                if (!harvestable.HasToolRequired())
                 {
-                    ShowPickupMessage(pickedTypes, calories);
+                    missingTool = true;
+                    string text = RequiredToolMessage(harvestable);
+                    if (!missingToolTexts.Contains(text)) missingToolTexts.Add(text);
+                    continue;
+                }
+
+                state.targets.Add(harvestable);
+                state.duration += GetHoldSeconds(harvestable);
+            }
+
+            if (missingTool) ShowMissingToolError(missingToolTexts);
+        }
+
+        // the plant's own hold time, the one the game's progress bar uses
+        private static float GetHoldSeconds(Harvestable harvestable)
+        {
+            HarvestableInteraction interaction = harvestable.GetComponent<HarvestableInteraction>();
+            if (!interaction) return 0f;
+            return interaction.HoldTime > 0f ? interaction.HoldTime : interaction.m_DefaultHoldTime;
+        }
+
+        private static string RequiredToolMessage(Harvestable harvestable)
+        {
+            string key = harvestable.m_RequiredToolText;
+            string text = string.IsNullOrEmpty(key) ? null : Localization.Get(key);
+            return string.IsNullOrEmpty(text) ? "YOU DON'T HAVE THE TOOL TO HARVEST THIS" : text;
+        }
+
+        // the error sound and HUD message the game gives when you try to harvest without the tool, once per sweep
+        private static void ShowMissingToolError(List<string> texts)
+        {
+            GameAudioManager.PlayGUIError();
+            foreach (string text in texts)
+            {
+                HUDMessage.AddMessage(text, false, false);
+            }
+        }
+
+        // the game's own item progress bar, as long as the harvests would take if you did them one by one
+        private static bool StartHarvestBar(SweepState state)
+        {
+            if (!InterfaceManager.TryGetPanel<Panel_HUD>(out Panel_HUD hud) || !hud)
+            {
+                MelonLogger.Warning("Couldn't find the HUD to show the harvest progress, skipping plants.");
+                return false;
+            }
+
+            string label = null;
+            foreach (Harvestable harvestable in state.targets)
+            {
+                HarvestableInteraction interaction = harvestable.GetComponent<HarvestableInteraction>();
+                if (interaction && !string.IsNullOrEmpty(interaction.HoldText))
+                {
+                    label = interaction.HoldText;
+                    break;
+                }
+            }
+            if (string.IsNullOrEmpty(label)) label = "HARVESTING";
+
+            state.elapsed = 0f;
+            hud.StartItemProgressBar(state.duration, label, null, null);
+            return true;
+        }
+
+        private static void UpdatePendingHarvest()
+        {
+            SweepState state = pending;
+
+            vp_FPSPlayer player = GameManager.GetVpFPSPlayer();
+            bool cancel = player == null;
+
+            if (!cancel)
+            {
+                cancel = Vector3.Distance(player.transform.position, state.startPosition) > MaxHarvestMoveMeters;
+            }
+
+            // the game's bar goes away when you cancel it with ESC
+            if (!cancel && state.duration - state.elapsed > BarDriftSeconds)
+            {
+                cancel = !InterfaceManager.TryGetPanel<Panel_HUD>(out Panel_HUD hud) || !hud || !hud.IsItemProgressBarActive();
+            }
+
+            if (cancel)
+            {
+                pending = null;
+                CancelHarvestBar();
+                FinishSweep(state);
+                return;
+            }
+
+            state.elapsed += Time.deltaTime;
+            if (state.elapsed < state.duration) return;
+
+            pending = null;
+            CancelHarvestBar();
+            HarvestTargets(state);
+            FinishSweep(state);
+        }
+
+        private static void CancelHarvestBar()
+        {
+            if (InterfaceManager.TryGetPanel<Panel_HUD>(out Panel_HUD hud) && hud && hud.IsItemProgressBarActive())
+            {
+                hud.CancelItemProgressBar();
+            }
+        }
+
+        // run the game's own Harvest() for each plant, so refresh time, saving and achievements stay vanilla
+        private static void HarvestTargets(SweepState state)
+        {
+            vp_FPSPlayer player = GameManager.GetVpFPSPlayer();
+            if (player == null) return;
+            Vector3 playerPosition = player.transform.position;
+
+            List<string> missingToolTexts = new List<string>();
+
+            foreach (Harvestable harvestable in state.targets)
+            {
+                // gone, already harvested or on the way to being unloaded
+                if (!harvestable || harvestable.IsHarvested() || !harvestable.gameObject.activeInHierarchy) continue;
+
+                if (!harvestable.HasToolRequired())
+                {
+                    string text = RequiredToolMessage(harvestable);
+                    if (!missingToolTexts.Contains(text)) missingToolTexts.Add(text);
+                    continue;
+                }
+
+                harvestDistance = Vector3.Distance(playerPosition, harvestable.transform.position);
+                state.calorieCost += state.calorieCostBase + harvestDistance * state.calorieCostPerMeter;
+                state.plantCounter++;
+
+                harvestState = state;
+                harvesting = true;
+                try
+                {
+                    harvestable.Harvest();
+                }
+                catch (Exception e)
+                {
+                    MelonLogger.Warning("Couldn't harvest " + harvestable.name + ": " + e.Message);
+                }
+                finally
+                {
+                    harvesting = false;
+                    harvestingSecondary = false;
+                    harvestState = null;
+                }
+            }
+
+            if (missingToolTexts.Count > 0) ShowMissingToolError(missingToolTexts);
+        }
+
+        // Harmony.cs sends Harvestable.EnterInspectMode here while we harvest: put the items straight into the inventory instead of opening the inspect screen
+        internal static void DeliverHarvest(Harvestable harvestable, GearItem gearPrefab)
+        {
+            SweepState state = harvestState;
+            if (state == null) return;
+
+            bool secondary = harvestingSecondary;
+            GearItem prefab = null;
+            int count = 0;
+
+            if (!secondary && harvestable.m_InspectItem)
+            {
+                // the game spawns the one inspect item in place of the primary
+                prefab = harvestable.m_InspectItem;
+                count = 1;
+            }
+            else if (gearPrefab)
+            {
+                prefab = gearPrefab;
+                count = secondary ? harvestable.m_NumSecondary : harvestable.m_NumPrimary;
+            }
+
+            if (prefab && count > 0)
+            {
+                PlayerManager playerManager = GameManager.GetPlayerManagerComponent();
+                GearItem item = playerManager.InstantiateItemAtPlayersFeet(prefab.name, count);
+                if (item)
+                {
+                    item.m_HarvestedByPlayer = true;
+
+                    // read these before the item moves into the inventory
+                    string prefabName = StripCloneSuffix(item.name);
+                    string displayName = item.DisplayName;
+                    float weightKg = GetWeightKg(item);
+
+                    playerManager.ProcessPickupItemInteraction(item, false, false, false);
+
+                    state.calorieCost += weightKg * state.calorieCostPerKg;
+                    AddToPickedTypes(state.pickedTypes, prefabName, displayName, count);
+                }
+                else
+                {
+                    MelonLogger.Warning("Couldn't spawn " + prefab.name + " for the harvest.");
+                }
+            }
+
+            // the second item has its own inspect step in the game, so run it right after the first
+            if (!secondary)
+            {
+                harvestingSecondary = true;
+                try
+                {
+                    harvestable.MaybeShowSecondaryItem();
+                }
+                finally
+                {
+                    harvestingSecondary = false;
                 }
             }
         }
 
-        private static void AddToPickedTypes(List<PickedType> pickedTypes, string prefabName, string displayName)
+        private static void AddToPickedTypes(List<PickedType> pickedTypes, string prefabName, string displayName, int count)
         {
             foreach (PickedType type in pickedTypes)
             {
                 if (string.Equals(type.prefabName, prefabName, StringComparison.OrdinalIgnoreCase))
                 {
-                    type.count++;
+                    type.count += count;
                     return;
                 }
             }
-            pickedTypes.Add(new PickedType { prefabName = prefabName, displayName = displayName, count = 1 });
+            pickedTypes.Add(new PickedType { prefabName = prefabName, displayName = displayName, count = count });
         }
 
         // vanilla banners stay up 4 seconds, ours get 1.5x that

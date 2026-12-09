@@ -19,6 +19,7 @@ Item Picker was originally made by [DigitalZombie (DZ)](https://github.com/Digit
   - `*` is a wildcard that matches any text, and matching ignores case. For example, `*cattail*` picks up every cattail item, and `GEAR_Stone*` picks up anything whose name starts with GEAR_STONE.
   - Names without `*` have to match exactly, apart from case and the "(Clone)" the game adds.
   - Blank lines and lines starting with `#` are skipped, so you can leave notes in the list.
+- **Harvest plants** (optional): Turn on HARVEST PLANTS and the same key press also harvests plants in range, like reishi mushrooms, rose hips, cattails and old man's beard. It takes as long as harvesting them by hand and needs the usual tool. See Harvesting Plants below.
 - **Calorie cost**: Each item picked up with the hotkey costs a base amount, plus extra for its weight and for how far away it was. See the presets below.
 - **PICKED UP banner**: After a sweep, the game's pickup banner shows what you got, like "STICK (6), STONE (2) (-30 CAL)".
 - **Skip inspection**: Optionally skip the inspection screen when you pick up sticks and stones by hand, or all "GEAR_" items.
@@ -40,11 +41,23 @@ The CALORIE COST setting in MOD SETTINGS picks the rates (base / per kg / per me
 
 CUSTOM shows three sliders: BASE CALORIE COST, CALORIE COST PER KG and CALORIE COST PER METER. None of them can go to zero, so every item costs at least 1 calorie.
 
+## Harvesting Plants
+
+With HARVEST PLANTS turned on, the sweep also looks for plants you can harvest within the pickup radius. It skips any you've already harvested.
+
+- **It takes time.** The sweep adds up the normal harvest time of every plant it found and shows the game's progress bar for that long. The plants are harvested when the bar finishes, and the game clock keeps running while you wait. Press ESC to cancel, or walk more than a couple of meters away, and nothing gets harvested. Anything else the sweep already picked up stays picked up.
+- **You need the tool.** If a plant needs a tool you aren't carrying, it's skipped and you get the game's usual error sound and message, once per sweep. The rest of the sweep carries on.
+- **It's a normal harvest.** The plants are harvested with the game's own code, so they refresh and save like any plant you harvest by hand. The items go straight into your inventory without the inspection screen.
+- **Calories.** Each plant costs the base amount plus extra for the weight you get and for how far away the plant was, same as the CALORIE COST presets.
+- **The custom item list doesn't apply.** HARVEST PLANTS covers every plant in range, so you don't need to list them.
+
 ## PICKED UP Banner
 
 After a sweep, one banner shows up with the header PICKED UP and a line like:
 
 **STICK (6), STONE (2) (-30 CAL)**
+
+Harvested plants show up on it too, and the game's own harvest banners are skipped while the sweep harvests.
 
 - The item types are listed from the highest count down.
 - The number in brackets after each name is how many of that item you picked up.
@@ -64,6 +77,7 @@ Open OPTIONS > MOD SETTINGS > ITEM PICKER. Settings are saved in `Mods/ItemPicke
 - CALORIE COST (default REALISTIC): LIGHT, REALISTIC, HARDCORE or CUSTOM. See Calorie Cost above.
 - BASE CALORIE COST, CALORIE COST PER KG, CALORIE COST PER METER: your own rates. Only show up when CALORIE COST is set to CUSTOM.
 - ENABLE CUSTOM ITEM LIST (default off): also picks up the items listed in `Mods/ItemPicker/ItemPickerCustomList.txt`.
+- HARVEST PLANTS (default off): also harvests plants in range, like reishi mushrooms, rose hips, cattails and old man's beard. See Harvesting Plants above.
 - SKIP INSPECTION ON PICK UP (default off): skips the inspection screen when you pick up sticks and stones by hand.
 - SHOW PICKUP MESSAGES (default on): shows the PICKED UP banner after a sweep.
 - SKIP EVERY ITEM INSPECTION (default off): skips the inspection screen for all "GEAR_" items. This one is untested.

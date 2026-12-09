@@ -37,4 +37,27 @@ namespace ItemPicker
 			return true;
 		}
 	}
+
+	// while Item Picker harvests, the items go straight into the inventory instead of the inspect screen
+	[HarmonyPatch(typeof(Harvestable), nameof(Harvestable.EnterInspectMode))]
+	internal static class HarvestableEnterInspectMode
+	{
+		internal static bool Prefix(Harvestable __instance, GearItem gearPrefab)
+		{
+			if (!ItemPickerMain.harvesting) return true;
+
+			ItemPickerMain.DeliverHarvest(__instance, gearPrefab);
+			return false;
+		}
+	}
+
+	// the sweep shows its own banner, so skip the game's one per harvested item
+	[HarmonyPatch(typeof(Harvestable), nameof(Harvestable.ShowItemMessage))]
+	internal static class HarvestableShowItemMessage
+	{
+		internal static bool Prefix()
+		{
+			return !ItemPickerMain.harvesting;
+		}
+	}
 }

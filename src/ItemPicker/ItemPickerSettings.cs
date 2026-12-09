@@ -54,6 +54,10 @@ namespace ItemPicker
 		[Description("Picks up any (valid) item listed in the ItemPickerCustomList.txt")]
 		public bool pickUpAdditionalItems = false;
 
+		[Name("HARVEST PLANTS")]
+		[Description("ALSO HARVESTS PLANTS IN RADIUS, LIKE REISHI MUSHROOMS, ROSE HIPS, CATTAILS AND OLD MAN'S BEARD. TAKES THE SAME TIME AS HARVESTING THEM BY HAND AND NEEDS THE USUAL TOOL")]
+		public bool harvestPlants = false;
+
 		[Section("Other")]
 
 		[Name("Skip inspection on pick up")]
