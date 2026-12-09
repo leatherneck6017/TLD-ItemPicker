@@ -2,6 +2,7 @@ using MelonLoader;
 using MelonLoader.Utils;
 using UnityEngine;
 using Il2Cpp;
+using System.Text;
 using System.Text.RegularExpressions;
 using Il2CppTLD.IntBackedUnit;
 
@@ -23,7 +24,6 @@ namespace ItemPicker
             public string prefabName;
             public string displayName;
             public int count;
-            public float calories;
         }
 
         public override void OnInitializeMelon()
@@ -75,7 +75,8 @@ namespace ItemPicker
                     // read weight and distance before the item moves into the inventory
                     float weightKg = GetWeightKg(foundItem);
                     float distance = Vector3.Distance(playerPosition, foundItem.transform.position);
-                    string displayName = foundItem.GetBasicDisplayNameForInventoryInterfaces();
+                    // the basic name adds the stack size, like "STONE (1)", so use the plain name
+                    string displayName = foundItem.DisplayName;
 
                     playerManager.ProcessPickupItemInteraction(foundItem, false, false, false);
 
@@ -86,7 +87,7 @@ namespace ItemPicker
                     float itemCost = calorieCostBase + weightKg * calorieCostPerKg + distance * calorieCostPerMeter;
                     calorieCost += itemCost;
 
-                    AddToPickedTypes(pickedTypes, prefabName, displayName, itemCost);
+                    AddToPickedTypes(pickedTypes, prefabName, displayName);
                 }
 
                 int itemCount = stickCounter + stoneCounter + customCounter;
@@ -103,37 +104,48 @@ namespace ItemPicker
 
                 if (Settings.options.showPickupMessages)
                 {
-                    ShowPickupMessages(pickedTypes);
+                    ShowPickupMessage(pickedTypes, calories);
                 }
             }
         }
 
-        private static void AddToPickedTypes(List<PickedType> pickedTypes, string prefabName, string displayName, float itemCost)
+        private static void AddToPickedTypes(List<PickedType> pickedTypes, string prefabName, string displayName)
         {
             foreach (PickedType type in pickedTypes)
             {
                 if (string.Equals(type.prefabName, prefabName, StringComparison.OrdinalIgnoreCase))
                 {
                     type.count++;
-                    type.calories += itemCost;
                     return;
                 }
             }
-            pickedTypes.Add(new PickedType { prefabName = prefabName, displayName = displayName, count = 1, calories = itemCost });
+            pickedTypes.Add(new PickedType { prefabName = prefabName, displayName = displayName, count = 1 });
         }
 
         // vanilla banners stay up 4 seconds, ours get 1.5x that
         private const float BannerSeconds = 6f;
 
-        // the same banner vanilla uses for pickups, one line per item type like "STICK (6) (-12 CAL)"
-        private static void ShowPickupMessages(List<PickedType> pickedTypes)
+        // how many item types fit on the one banner line before the rest become "+N MORE"
+        private const int MaxBannerTypes = 3;
+
+        // one banner per sweep, like "STICK (6), STONE (2) (-30 CAL)", with the icon of the type we picked up the most of
+        private static void ShowPickupMessage(List<PickedType> pickedTypes, int calories)
         {
-            foreach (PickedType type in pickedTypes)
+            // highest count first, ties keep the order they were picked up in
+            List<PickedType> sorted = pickedTypes.OrderByDescending(type => type.count).ToList();
+
+            StringBuilder text = new StringBuilder();
+            int shown = Math.Min(sorted.Count, MaxBannerTypes);
+            for (int i = 0; i < shown; i++)
             {
-                string name = string.IsNullOrEmpty(type.displayName) ? type.prefabName : type.displayName;
-                string text = name.ToUpperInvariant() + " (" + type.count + ") (-" + Mathf.RoundToInt(type.calories) + " CAL)";
-                GearMessage.AddMessage(type.prefabName, "PICKED UP", text, BannerSeconds);
+                if (i > 0) text.Append(", ");
+                string name = string.IsNullOrEmpty(sorted[i].displayName) ? sorted[i].prefabName : sorted[i].displayName;
+                text.Append(name.ToUpperInvariant()).Append(" (").Append(sorted[i].count).Append(")");
             }
+            if (sorted.Count > shown) text.Append(" +").Append(sorted.Count - shown).Append(" MORE");
+            text.Append(" (-").Append(calories).Append(" CAL)");
+
+            GearMessage.AddMessage(sorted[0].prefabName, "PICKED UP", text.ToString(), BannerSeconds);
         }
 
         private static float GetWeightKg(GearItem item)

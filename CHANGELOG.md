@@ -7,7 +7,7 @@ All notable changes to **Item Picker** will be documented in this file.
 ### Added
 
 - Lines in `ItemPickerCustomList.txt` can now use `*` as a wildcard, and matching ignores case. For example, `*cattail*` picks up every cattail item and `GEAR_Stone*` picks up anything whose name starts with GEAR_STONE. Names without `*` still have to match exactly, apart from case and the "(Clone)" the game adds. Blank lines and lines starting with `#` are skipped, so you can leave notes in the list.
-- After a sweep, the game's own pickup banner now shows one line per item type, with the header PICKED UP and a line like "STICK (6) (-12 CAL)" underneath. The calorie amount is what that item type cost you in that sweep. You can turn this off with SHOW PICKUP MESSAGES in MOD SETTINGS.
+- After a sweep, the game's own pickup banner now shows what you picked up, with the header PICKED UP and one line like "STICK (6), STONE (2) (-30 CAL)" underneath. The calorie amount at the end is the total cost of the sweep. The types are listed from the highest count down, and the icon is the type you picked up the most of. If you picked up more than three types, the line shows the top three and then "+N MORE" for the rest. You can turn the banner off with SHOW PICKUP MESSAGES in MOD SETTINGS.
 
 ### Changed
 
@@ -16,7 +16,7 @@ All notable changes to **Item Picker** will be documented in this file.
   - REALISTIC (default): 2 base, 10 per kg, 1 per meter
   - HARDCORE: 4 base, 20 per kg, 2 per meter
   - CUSTOM: shows the BASE CALORIE COST, CALORIE COST PER KG and CALORIE COST PER METER sliders so you can set your own values. None of the three sliders can go to zero, so picking up always costs at least 1 calorie per item.
-- The pickup banner now stays up 6 seconds instead of the usual 4, so you've got a bit more time to read it. This only affects Item Picker's banners.
+- The pickup banner now stays up 6 seconds instead of the usual 4, so you've got a bit more time to read it. This only affects Item Picker's banners. It's also one banner for the whole sweep now, because when several banners are queued the game cuts each one short after about 2 seconds.
 
 - Item Picker has a new maintainer. Digitalzombie handed it over, and it's now looked after by leatherneck6017.
 - Updated for The Long Dark v2.61 and MelonLoader v0.7.2.

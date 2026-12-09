@@ -31,8 +31,8 @@ namespace ItemPicker
 		public float pickupRadius = 2.0f;
 
 		[Name("CALORIE COST")]
-		[Description("HOW MANY CALORIES PICKING UP COSTS. LIGHT IS HALF OF REALISTIC AND HARDCORE IS DOUBLE. CUSTOM LETS YOU SET THE THREE VALUES YOURSELF")]
-		[Choice("LIGHT", "REALISTIC", "HARDCORE", "CUSTOM")]
+		[Description("CALORIES PER ITEM, AS BASE / PER KG / PER METER. LIGHT 1/5/0.5, REALISTIC 2/10/1, HARDCORE 4/20/2. CUSTOM USES THE SLIDERS")]
+		[Choice("Light", "Realistic", "Hardcore", "Custom")]
 		public int calorieCostPreset = PresetRealistic;
 
 		[Name("BASE CALORIE COST")]
@@ -61,7 +61,7 @@ namespace ItemPicker
 		public bool skipInspect = false;
 
 		[Name("SHOW PICKUP MESSAGES")]
-		[Description("SHOWS THE GAME'S PICKUP BANNER FOR EACH TYPE OF ITEM YOU PICKED UP, LIKE STICK (6) (-12 CAL)")]
+		[Description("SHOWS THE GAME'S PICKUP BANNER FOR EACH TYPE OF ITEM YOU PICKED UP, LIKE STICK (6), STONE (2) (-30 CAL)")]
 		public bool showPickupMessages = true;
 
 		[Name("Skip every item inspection")]
