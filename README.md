@@ -79,23 +79,19 @@ If you used an older version, your old `Mods/ItemPicker.json` and `Mods/ItemPick
 <details><summary>Instructions</summary>
 
 1. Download the latest release and extract it.
-2. Copy the `ItemPicker` folder into your game's `Mods` folder (for example, `E:\SteamLibrary\steamapps\common\TheLongDark\Mods`), so it looks like this:
+2. Copy `ItemPicker.dll` into your game's `Mods` folder (for example, `E:\SteamLibrary\steamapps\common\TheLongDark\Mods`). If you already have an older `ItemPicker.dll` there, replace it. The mod creates its `Mods/ItemPicker` folder and `ItemPicker.json` the first time it runs. If you want to pick up other items, create `ItemPickerCustomList.txt` in that folder yourself. It looks like this:
 
    ```
    TheLongDark
    └── Mods
+       ├── ItemPicker.dll
        └── ItemPicker
-           ├── ItemPicker.dll
-           ├── manifest.json
            ├── ItemPicker.json
            └── ItemPickerCustomList.txt
    ```
 
-   MelonLoader only loads a mod in a subfolder when `manifest.json` is next to the DLL, so keep both files together.
-3. If you used DZ's version, delete the old loose `Mods/ItemPicker.dll`. If you leave it there, it can load alongside the new one.
-4. The mod creates `ItemPicker.json` in the `ItemPicker` folder the first time it runs. If you want to pick up other items, create `ItemPickerCustomList.txt` in that folder yourself.
-5. Make sure ModSettings is installed too.
-6. Launch the game and set your options under OPTIONS > MOD SETTINGS > ITEM PICKER.
+3. Make sure ModSettings is installed too.
+4. Launch the game and set your options under OPTIONS > MOD SETTINGS > ITEM PICKER.
 
 </details>
 
@@ -114,7 +110,7 @@ If you used an older version, your old `Mods/ItemPicker.json` and `Mods/ItemPick
 1. Clone or open the project in Visual Studio / .NET SDK targeting `net6.0`.
 2. Update `TLDPath` in `src/ItemPicker/ItemPicker.csproj` to point to your The Long Dark installation directory (currently set to `E:\SteamLibrary\steamapps\common\TheLongDark`).
 3. Build the project so references from `$(TLDPath)\MelonLoader\net6\*.dll`, `$(TLDPath)\MelonLoader\Il2CppAssemblies\*.dll` and `$(TLDPath)\Mods\ModSettings.dll` resolve.
-4. On a successful build, `BuildActions.targets` copies `ItemPicker.dll` and `manifest.json` into `Mods\ItemPicker\` automatically.
+4. On a successful build, `BuildActions.targets` copies `ItemPicker.dll` into `Mods\` automatically.
 
 </details>
 
