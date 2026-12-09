@@ -30,6 +30,11 @@ namespace ItemPicker
 		[Slider(0f, 25f)]
 		public float pickupRadius = 2.0f;
 
+		[Name("CALORIE COST")]
+		[Description("HOW MANY CALORIES PICKING UP COSTS. LIGHT IS HALF OF REALISTIC AND HARDCORE IS DOUBLE. CUSTOM LETS YOU SET THE THREE VALUES YOURSELF")]
+		[Choice("LIGHT", "REALISTIC", "HARDCORE", "CUSTOM")]
+		public int calorieCostPreset = PresetRealistic;
+
 		[Name("BASE CALORIE COST")]
 		[Description("CALORIES SPENT FOR EACH ITEM YOU PICK UP, BEFORE WEIGHT AND DISTANCE")]
 		[Slider(1f, 25f)]
@@ -56,12 +61,60 @@ namespace ItemPicker
 		public bool skipInspect = false;
 
 		[Name("SHOW PICKUP MESSAGES")]
-		[Description("SHOWS THE GAME'S PICKUP BANNER FOR EACH TYPE OF ITEM YOU PICKED UP, LIKE +6 STICK")]
+		[Description("SHOWS THE GAME'S PICKUP BANNER FOR EACH TYPE OF ITEM YOU PICKED UP, LIKE STICK (6) (-12 CAL)")]
 		public bool showPickupMessages = true;
 
 		[Name("Skip every item inspection")]
 		[Description("Skips inspection on (manual) pick up for all \"GEAR_\" items (Warning: untested!)")]
 		public bool skipInspectAll = false;
+
+		internal const int PresetLight = 0;
+		internal const int PresetRealistic = 1;
+		internal const int PresetHardcore = 2;
+		internal const int PresetCustom = 3;
+
+		// base, per kg, per meter for LIGHT, REALISTIC and HARDCORE
+		private static readonly float[,] presetValues =
+		{
+			{ 1f, 5f, 0.5f },
+			{ 2f, 10f, 1f },
+			{ 4f, 20f, 2f },
+		};
+
+		internal void GetCalorieRates(out float baseCost, out float perKg, out float perMeter)
+		{
+			if (calorieCostPreset >= PresetLight && calorieCostPreset <= PresetHardcore)
+			{
+				baseCost = presetValues[calorieCostPreset, 0];
+				perKg = presetValues[calorieCostPreset, 1];
+				perMeter = presetValues[calorieCostPreset, 2];
+			}
+			else
+			{
+				baseCost = calorieCostBase;
+				perKg = calorieCostPerKg;
+				perMeter = calorieCostPerMeter;
+			}
+		}
+
+		protected override void OnChange(FieldInfo field, object oldValue, object newValue)
+		{
+			if (field.Name == nameof(calorieCostPreset))
+			{
+				RefreshFields((int)newValue);
+				RefreshGUI();
+			}
+		}
+
+		internal void RefreshFields() => RefreshFields(calorieCostPreset);
+
+		private void RefreshFields(int preset)
+		{
+			bool custom = preset == PresetCustom;
+			SetFieldVisible(nameof(calorieCostBase), custom);
+			SetFieldVisible(nameof(calorieCostPerKg), custom);
+			SetFieldVisible(nameof(calorieCostPerMeter), custom);
+		}
 
 		protected override void OnConfirm()
         {
@@ -100,6 +153,7 @@ namespace ItemPicker
                 options = new ItemPickerSettingsMain();
             }
             options.AddToModSettings("Item Picker");
+            options.RefreshFields();
             ItemPickerMain.loadCustomItemList();
 		}
     }

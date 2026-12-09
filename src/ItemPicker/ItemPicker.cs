@@ -23,6 +23,7 @@ namespace ItemPicker
             public string prefabName;
             public string displayName;
             public int count;
+            public float calories;
         }
 
         public override void OnInitializeMelon()
@@ -50,6 +51,7 @@ namespace ItemPicker
                 bool pickSticks = Settings.options.pickupChoice == 0 || Settings.options.pickupChoice == 2;
                 bool pickStones = Settings.options.pickupChoice == 1 || Settings.options.pickupChoice == 2;
                 bool pickCustom = Settings.options.pickUpAdditionalItems && customPatterns.Count > 0;
+                Settings.options.GetCalorieRates(out float calorieCostBase, out float calorieCostPerKg, out float calorieCostPerMeter);
 
                 // an item with several colliders shows up more than once in the hits
                 HashSet<int> seen = new HashSet<int>();
@@ -81,11 +83,10 @@ namespace ItemPicker
                     else if (isStone) stoneCounter++;
                     else customCounter++;
 
-                    calorieCost += Settings.options.calorieCostBase
-                        + weightKg * Settings.options.calorieCostPerKg
-                        + distance * Settings.options.calorieCostPerMeter;
+                    float itemCost = calorieCostBase + weightKg * calorieCostPerKg + distance * calorieCostPerMeter;
+                    calorieCost += itemCost;
 
-                    AddToPickedTypes(pickedTypes, prefabName, displayName);
+                    AddToPickedTypes(pickedTypes, prefabName, displayName, itemCost);
                 }
 
                 int itemCount = stickCounter + stoneCounter + customCounter;
@@ -107,27 +108,31 @@ namespace ItemPicker
             }
         }
 
-        private static void AddToPickedTypes(List<PickedType> pickedTypes, string prefabName, string displayName)
+        private static void AddToPickedTypes(List<PickedType> pickedTypes, string prefabName, string displayName, float itemCost)
         {
             foreach (PickedType type in pickedTypes)
             {
                 if (string.Equals(type.prefabName, prefabName, StringComparison.OrdinalIgnoreCase))
                 {
                     type.count++;
+                    type.calories += itemCost;
                     return;
                 }
             }
-            pickedTypes.Add(new PickedType { prefabName = prefabName, displayName = displayName, count = 1 });
+            pickedTypes.Add(new PickedType { prefabName = prefabName, displayName = displayName, count = 1, calories = itemCost });
         }
 
-        // the same banner vanilla uses, one line per item type like "+6 STICK"
+        // vanilla banners stay up 4 seconds, ours get 1.5x that
+        private const float BannerSeconds = 6f;
+
+        // the same banner vanilla uses for pickups, one line per item type like "STICK (6) (-12 CAL)"
         private static void ShowPickupMessages(List<PickedType> pickedTypes)
         {
-            string header = Localization.Get("GAMEPLAY_LogItemFound");
             foreach (PickedType type in pickedTypes)
             {
                 string name = string.IsNullOrEmpty(type.displayName) ? type.prefabName : type.displayName;
-                GearMessage.AddMessage(type.prefabName, header, "+" + type.count + " " + name.ToUpperInvariant());
+                string text = name.ToUpperInvariant() + " (" + type.count + ") (-" + Mathf.RoundToInt(type.calories) + " CAL)";
+                GearMessage.AddMessage(type.prefabName, "PICKED UP", text, BannerSeconds);
             }
         }
 
