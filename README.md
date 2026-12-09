@@ -45,7 +45,7 @@ CUSTOM shows three sliders: BASE CALORIE COST, CALORIE COST PER KG and CALORIE C
 
 With HARVEST PLANTS turned on, the sweep also looks for plants you can harvest within the pickup radius. It skips any you've already harvested.
 
-- **It takes time.** The sweep adds up the normal harvest time of every plant it found and shows the game's progress bar for that long. The plants are harvested when the bar finishes, and the game clock keeps running while you wait. Press ESC to cancel, or walk more than a couple of meters away, and nothing gets harvested. Anything else the sweep already picked up stays picked up.
+- **It takes time.** The sweep adds up the normal harvest time of every plant it found and shows the game's progress bar for that long. The plants are harvested when the bar finishes, and the game clock keeps running while you wait. Press ESC to cancel, or walk more than a couple of meters away, and nothing gets harvested. ESC during the harvest cancels it instead of opening the pause menu. Anything else the sweep already picked up stays picked up.
 - **You need the tool.** If a plant needs a tool you aren't carrying, it's skipped and you get the game's usual error sound and message, once per sweep. The rest of the sweep carries on.
 - **It's a normal harvest.** The plants are harvested with the game's own code, so they refresh and save like any plant you harvest by hand. The items go straight into your inventory without the inspection screen.
 - **Calories.** Each plant costs the base amount plus extra for the weight you get and for how far away the plant was, same as the CALORIE COST presets.

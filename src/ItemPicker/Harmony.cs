@@ -60,4 +60,17 @@ namespace ItemPicker
 			return !ItemPickerMain.harvesting;
 		}
 	}
+
+	// ESC cancels a running plant harvest instead of opening the pause menu
+	[HarmonyPatch(typeof(InputManager), nameof(InputManager.CanInvokePauseMenu))]
+	internal static class InputManagerCanInvokePauseMenu
+	{
+		internal static bool Prefix(ref bool __result)
+		{
+			if (!ItemPickerMain.BlockPauseMenu) return true;
+
+			__result = false;
+			return false;
+		}
+	}
 }

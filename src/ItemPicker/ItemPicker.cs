@@ -239,6 +239,31 @@ namespace ItemPicker
             return true;
         }
 
+        // after ESC cancels a harvest, keep the pause menu away until ESC is released, in case the game reads it after us
+        private static bool blockPauseUntilEscapeReleased;
+
+        internal static bool BlockPauseMenu
+        {
+            get
+            {
+                if (pending != null) return true;
+                if (!blockPauseUntilEscapeReleased) return false;
+                if (EscapeHeld()) return true;
+                blockPauseUntilEscapeReleased = false;
+                return false;
+            }
+        }
+
+        private static bool EscapePressed()
+        {
+            return InputManager.GetEscapePressed(InputManager.m_CurrentContext) || InputManager.GetPauseMenuTogglePressed(InputManager.m_CurrentContext);
+        }
+
+        private static bool EscapeHeld()
+        {
+            return Input.GetKey(KeyCode.Escape);
+        }
+
         private static void UpdatePendingHarvest()
         {
             SweepState state = pending;
@@ -251,7 +276,14 @@ namespace ItemPicker
                 cancel = Vector3.Distance(player.transform.position, state.startPosition) > MaxHarvestMoveMeters;
             }
 
-            // the game's bar goes away when you cancel it with ESC
+            // ESC, the pause menu or any other screen that takes over the game cancels the harvest
+            if (!cancel && (EscapePressed() || GameManager.m_IsPaused || InterfaceManager.IsOverlayActiveImmediate()))
+            {
+                cancel = true;
+                if (EscapePressed()) blockPauseUntilEscapeReleased = true;
+            }
+
+            // the game's bar goes away if something else cancels it
             if (!cancel && state.duration - state.elapsed > BarDriftSeconds)
             {
                 cancel = !InterfaceManager.TryGetPanel<Panel_HUD>(out Panel_HUD hud) || !hud || !hud.IsItemProgressBarActive();
@@ -265,6 +297,7 @@ namespace ItemPicker
                 return;
             }
 
+            // the game's own hold timer uses the same clock, so it stops while the game is paused
             state.elapsed += Time.deltaTime;
             if (state.elapsed < state.duration) return;
 
