@@ -3,6 +3,8 @@
 [![Total Downloads](https://img.shields.io/github/downloads/leatherneck6017/TLD-ItemPicker/total.svg?label=total%20downloads)](https://github.com/leatherneck6017/TLD-ItemPicker/releases)
 [![Latest Downloads](https://img.shields.io/github/downloads/leatherneck6017/TLD-ItemPicker/latest/total.svg?label=latest%20downloads)](https://github.com/leatherneck6017/TLD-ItemPicker/releases/latest)
 
+<img width="960" height="540" alt="Item Picker" src="imgs/ItemPicker-thumbnail.png" />
+
 Item Picker lets you scoop up sticks, stones and other small items around you with one key press, instead of picking them up one at a time. It can also skip the inspection screen when you pick things up by hand.
 
 > **Heads-up for existing users:** There's no free option anymore. Every item you pick up with the hotkey costs calories, and the cost goes up with the item's weight and how far away it was. You choose how much with the CALORIE COST presets below.

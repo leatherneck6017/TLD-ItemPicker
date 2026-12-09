@@ -4,5 +4,8 @@
     <File Path="LICENSE.txt" />
     <File Path="README.md" />
   </Folder>
+  <Folder Name="/Solution Items/imgs/">
+    <File Path="imgs/ItemPicker-thumbnail.png" />
+  </Folder>
   <Project Path="src/ItemPicker/ItemPicker.csproj" />
 </Solution>
