@@ -1,4 +1,5 @@
-﻿using MelonLoader;
+using MelonLoader;
+using MelonLoader.Utils;
 using UnityEngine;
 using Il2CppInterop;
 using Il2CppInterop.Runtime.Injection; 
@@ -85,9 +86,11 @@ namespace ItemPicker
         {
             customItems.Clear();
 
-            if (File.Exists("Mods\\ItemPickerCustomList.txt") && Settings.options.pickUpAdditionalItems)
+            string listPath = Path.Combine(MelonEnvironment.ModsDirectory, "ItemPicker", "ItemPickerCustomList.txt");
+
+            if (File.Exists(listPath) && Settings.options.pickUpAdditionalItems)
             {
-                using (StreamReader sr = File.OpenText("Mods\\ItemPickerCustomList.txt"))
+                using (StreamReader sr = File.OpenText(listPath))
                 {
                     while (!sr.EndOfStream)
                     {

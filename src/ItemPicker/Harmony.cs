@@ -1,6 +1,6 @@
-﻿using System;
+using System;
 using MelonLoader;
-using Harmony;
+using HarmonyLib;
 using UnityEngine;
 using Il2Cpp;
 

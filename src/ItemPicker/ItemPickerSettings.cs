@@ -1,12 +1,17 @@
-﻿using System.IO;
+using System.IO;
 using System.Reflection;
 using UnityEngine;
+using MelonLoader;
+using MelonLoader.Utils;
 using ModSettings;
 
 namespace ItemPicker
 {
     internal class ItemPickerSettingsMain : JsonModSettings
-    {    
+    {
+        // keep the json in Mods/ItemPicker instead of the Mods root
+        public ItemPickerSettingsMain() : base(Path.Combine("ItemPicker", "ItemPicker")) { }
+
         [Section("Keybind")]
 
 		[Name("Pick up")]
@@ -31,7 +36,7 @@ namespace ItemPicker
 		public int calorieCost = 5;
 
 		[Name("Enable custom item list")]
-		[Description("Picks up any (valid) item listed in the StickPickCustomList.txt")]
+		[Description("Picks up any (valid) item listed in the ItemPickerCustomList.txt")]
 		public bool pickUpAdditionalItems = false;
 
 		[Section("Other")]
@@ -57,8 +62,30 @@ namespace ItemPicker
 
         public static void OnLoad()
         {
-            options = new ItemPickerSettingsMain();
-            options.AddToModSettings("ItemPicker");
+            string dir = Path.Combine(MelonEnvironment.ModsDirectory, "ItemPicker");
+            string dest = Path.Combine(dir, "ItemPicker.json");
+            string legacy = Path.Combine(MelonEnvironment.ModsDirectory, "ItemPicker.json");
+            Directory.CreateDirectory(dir);
+            // move the old Mods/ItemPicker.json into the folder if we haven't already
+            if (File.Exists(legacy) && !File.Exists(dest))
+                File.Move(legacy, dest);
+            // same for the custom item list
+            string listDest = Path.Combine(dir, "ItemPickerCustomList.txt");
+            string listLegacy = Path.Combine(MelonEnvironment.ModsDirectory, "ItemPickerCustomList.txt");
+            if (File.Exists(listLegacy) && !File.Exists(listDest))
+                File.Move(listLegacy, listDest);
+            try
+            {
+                options = new ItemPickerSettingsMain();
+            }
+            catch (Exception e)
+            {
+                // an unreadable json would leave us with no settings, so start fresh
+                MelonLogger.Warning("Couldn't read ItemPicker.json, resetting to defaults: " + e.GetBaseException().Message);
+                File.Delete(dest);
+                options = new ItemPickerSettingsMain();
+            }
+            options.AddToModSettings("Item Picker");
             ItemPickerMain.loadCustomItemList();
 		}
     }
