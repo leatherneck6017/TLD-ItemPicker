@@ -11,7 +11,7 @@ All notable changes to **Item Picker** will be documented in this file.
 
 ### Changed
 
-- The flat calorie cost is gone. Each item you pick up now costs a base amount plus extra for its weight and for how far away it was. You pick how much with the new CALORIE COST setting in MOD SETTINGS:
+- Picking up items with the hotkey always costs calories now. There's no free option anymore. The old flat calorie cost is gone, and each item you pick up costs a base amount plus extra for its weight and for how far away it was. You pick how much with the new CALORIE COST setting in MOD SETTINGS:
   - LIGHT: 1 base, 5 per kg, 0.5 per meter
   - REALISTIC (default): 2 base, 10 per kg, 1 per meter
   - HARDCORE: 4 base, 20 per kg, 2 per meter
