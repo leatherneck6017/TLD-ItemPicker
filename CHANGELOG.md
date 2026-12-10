@@ -7,7 +7,7 @@ All notable changes to **Item Picker** will be documented in this file.
 ### Added
 
 - New HARVEST PLANTS setting in MOD SETTINGS (off by default). When it's on, the hotkey sweep also harvests plants in your pickup radius that you haven't harvested yet, like reishi mushrooms, rose hips, cattails and old man's beard.
-  - It takes as long as harvesting them by hand. The sweep adds up each plant's normal harvest time and runs the game's own progress bar for that long. The plants are harvested when the bar finishes. Press ESC to cancel, or walk away from where you started, and nothing gets harvested. ESC during the harvest cancels it instead of opening the pause menu, and the harvest is also cancelled if the pause menu or another screen opens.
+  - It takes as long as harvesting them by hand. The sweep adds up each plant's normal harvest time and runs the game's own progress bar for that long. The plants are harvested when the bar finishes. Press ESC to cancel, or walk away from where you started, and nothing gets harvested. ESC during the harvest cancels it instead of opening the pause menu, and the harvest is also canceled if the pause menu or another screen opens.
   - Plants are harvested with the game's own harvest code, so they refresh and save just like a plant you harvested yourself.
   - If a plant needs a tool you aren't carrying, it's skipped and you get the game's usual error sound and message once for the sweep. Your other items and plants still get picked up.
   - The harvested items go straight into your inventory without the inspection screen, and they show up on the one PICKED UP banner, like "STICK (6), REISHI MUSHROOM (3) (-30 CAL)", instead of the game's own harvest banners.

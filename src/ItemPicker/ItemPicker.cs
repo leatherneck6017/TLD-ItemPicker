@@ -126,7 +126,7 @@ namespace ItemPicker
 
                 if (state.targets.Count > 0 && StartHarvestBar(state))
                 {
-                    // the banner and calories wait until the harvest is done or cancelled
+                    // the banner and calories wait until the harvest is done or canceled
                     pending = state;
                     return;
                 }
