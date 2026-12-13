@@ -177,7 +177,8 @@ namespace ItemPicker
             {
                 // an unreadable json would leave us with no settings, so start fresh
                 MelonLogger.Warning("Couldn't read ItemPicker.json, resetting to defaults: " + e.GetBaseException().Message);
-                File.Delete(dest);
+                if (File.Exists(dest))
+                    File.Delete(dest);
                 options = new ItemPickerSettingsMain();
             }
             options.AddToModSettings("Item Picker");
