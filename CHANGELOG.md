@@ -2,6 +2,16 @@
 
 All notable changes to **Item Picker** will be documented in this file.
 
+## [1.2.1] - 14-Dec-26
+
+### Changed
+
+- Custom list lines without `*` now match anywhere in the gear name, so you don't need the GEAR_ part. For example, `casing` picks up rifle and revolver casings. Lines with `*` work like before.
+
+### Fixed
+
+- The settings reset fallback no longer errors when the settings file doesn't exist.
+
 ## [1.2.0] - 10-Dec-26
 
 ### Added

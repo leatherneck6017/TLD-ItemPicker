@@ -17,7 +17,7 @@ Item Picker was originally made by [DigitalZombie (DZ)](https://github.com/Digit
 - **Custom item list**: Besides sticks and stones, you can list other items in `Mods/ItemPicker/ItemPickerCustomList.txt`.
   - Put one item name per line, like `GEAR_CattailStalk`.
   - `*` is a wildcard that matches any text, and matching ignores case. For example, `*cattail*` picks up every cattail item, and `GEAR_Stone*` picks up anything whose name starts with GEAR_STONE.
-  - Names without `*` have to match exactly, apart from case and the "(Clone)" the game adds.
+  - A plain word without `*` picks up anything with that word in its gear name. For example, `casing` picks up both rifle and revolver casings, and `arrow` picks up arrows, arrowheads and arrow shafts. You don't need the GEAR_ part.
   - Blank lines and lines starting with `#` are skipped, so you can leave notes in the list.
 - **Harvest plants** (optional): Turn on HARVEST PLANTS and the same key press also harvests plants in range, like reishi mushrooms, rose hips, cattails and old man's beard. It takes as long as harvesting them by hand and needs the usual tool. See Harvesting Plants below.
 - **Calorie cost**: Each item picked up with the hotkey costs a base amount, plus extra for its weight and for how far away it was. See the presets below.

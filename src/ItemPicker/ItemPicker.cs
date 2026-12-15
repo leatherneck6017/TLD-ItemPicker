@@ -508,8 +508,10 @@ namespace ItemPicker
                     string line = StripCloneSuffix(rawLine);
                     if (line.Length == 0 || line.StartsWith("#", StringComparison.Ordinal)) continue;
 
-                    // * in a line matches any text, everything else is literal
-                    string pattern = "^" + Regex.Escape(line).Replace("\\*", ".*") + "$";
+                    // * matches any text; a line without * matches anywhere in the name
+                    string pattern = line.Contains("*")
+                        ? "^" + Regex.Escape(line).Replace("\\*", ".*") + "$"
+                        : Regex.Escape(line);
                     customPatterns.Add(new Regex(pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
                 }
 
