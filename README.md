@@ -19,6 +19,7 @@ Item Picker was originally made by [DigitalZombie (DZ)](https://github.com/Digit
   - `*` is a wildcard that matches any text, and matching ignores case. For example, `*cattail*` picks up every cattail item, and `GEAR_Stone*` picks up anything whose name starts with GEAR_STONE.
   - A plain word without `*` picks up anything with that word in its gear name. For example, `casing` picks up both rifle and revolver casings, and `arrow` picks up arrows, arrowheads and arrow shafts. You don't need the GEAR_ part.
   - Blank lines and lines starting with `#` are skipped, so you can leave notes in the list.
+  - Start a line with `!` to never pick up that exact item, like `!GEAR_Stone`. Exclusions use the exact GEAR_ name, work even when ENABLE CUSTOM ITEM LIST is off, and always win. They apply to sticks, stones and custom list items, but not plants.
 - **Harvest plants** (optional): Turn on HARVEST PLANTS and the same key press also harvests plants in range, like reishi mushrooms, rose hips, cattails and old man's beard. It takes as long as harvesting them by hand and needs the usual tool. See Harvesting Plants below.
 - **Calorie cost**: Each item picked up with the hotkey costs a base amount, plus extra for its weight and for how far away it was. See the presets below.
 - **PICKED UP banner**: After a sweep, the game's pickup banner shows what you got, like "STICK (6), STONE (2) (-30 CAL)".

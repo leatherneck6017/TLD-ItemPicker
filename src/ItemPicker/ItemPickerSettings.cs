@@ -139,6 +139,7 @@ namespace ItemPicker
             "# One item per line. A plain word picks up anything with it in the gear name,",
             "# so casing picks up rifle and revolver casings.",
             "# Use * for more control: GEAR_Cattail* only matches names starting with GEAR_Cattail.",
+            "# Start a line with ! to never pick up that exact item, e.g. !GEAR_Stone",
             "# Not case sensitive. Lines starting with # are ignored.",
             "# Turn on ENABLE CUSTOM ITEM LIST in OPTIONS > MOD SETTINGS > ITEM PICKER.",
         };

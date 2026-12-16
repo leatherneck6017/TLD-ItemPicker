@@ -19,6 +19,9 @@ namespace ItemPicker
         // custom list patterns, compiled once when the list loads
         private static readonly List<Regex> customPatterns = new List<Regex>();
 
+        // exact gear names from ! lines in the custom list, never picked up by the sweep
+        private static readonly HashSet<string> customExclusions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
         private class PickedType
         {
             public string prefabName;
@@ -104,6 +107,7 @@ namespace ItemPicker
                     bool isStone = !isStick && pickStones && prefabName.Contains("GEAR_Stone");
                     bool isCustom = !isStick && !isStone && pickCustom && MatchesCustomList(prefabName);
                     if (!isStick && !isStone && !isCustom) continue;
+                    if (customExclusions.Contains(prefabName)) continue;
 
                     if (Settings.options.skipStacks && IsStack(foundItem)) continue;
 
@@ -507,15 +511,26 @@ namespace ItemPicker
         public static void loadCustomItemList()
         {
             customPatterns.Clear();
+            customExclusions.Clear();
 
             string listPath = Path.Combine(MelonEnvironment.ModsDirectory, "ItemPicker", "ItemPickerCustomList.txt");
 
-            if (File.Exists(listPath) && Settings.options.pickUpAdditionalItems)
+            // exclusions are read even when the custom list is off
+            if (File.Exists(listPath))
             {
                 foreach (string rawLine in File.ReadAllLines(listPath))
                 {
                     string line = StripCloneSuffix(rawLine);
                     if (line.Length == 0 || line.StartsWith("#", StringComparison.Ordinal)) continue;
+
+                    if (line.StartsWith("!", StringComparison.Ordinal))
+                    {
+                        string excluded = StripCloneSuffix(line.Substring(1));
+                        if (excluded.Length > 0) customExclusions.Add(excluded);
+                        continue;
+                    }
+
+                    if (!Settings.options.pickUpAdditionalItems) continue;
 
                     // * matches any text; a line without * matches anywhere in the name
                     string pattern = line.Contains("*")
@@ -524,7 +539,8 @@ namespace ItemPicker
                     customPatterns.Add(new Regex(pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
                 }
 
-                MelonLogger.Msg("Loaded custom list with " + customPatterns.Count + " items");
+                if (Settings.options.pickUpAdditionalItems)
+                    MelonLogger.Msg("Loaded custom list with " + customPatterns.Count + " items");
             }
         }
     }
