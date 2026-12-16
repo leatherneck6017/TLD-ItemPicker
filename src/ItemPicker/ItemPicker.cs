@@ -105,6 +105,8 @@ namespace ItemPicker
                     bool isCustom = !isStick && !isStone && pickCustom && MatchesCustomList(prefabName);
                     if (!isStick && !isStone && !isCustom) continue;
 
+                    if (Settings.options.skipStacks && IsStack(foundItem)) continue;
+
                     // read weight and distance before the item moves into the inventory
                     float weightKg = GetWeightKg(foundItem);
                     float distance = Vector3.Distance(playerPosition, foundItem.transform.position);
@@ -133,6 +135,13 @@ namespace ItemPicker
 
                 FinishSweep(state);
             }
+        }
+
+        // bundles from Item Piles or Stack Manager are one item with more than one unit
+        private static bool IsStack(GearItem item)
+        {
+            StackableItem stack = item.GetComponent<StackableItem>();
+            return stack && stack.m_Units > 1;
         }
 
         // the sweep's last step: spend the calories, log it and show the one banner

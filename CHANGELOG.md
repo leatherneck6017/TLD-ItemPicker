@@ -2,6 +2,12 @@
 
 All notable changes to **Item Picker** will be documented in this file.
 
+## [1.2.2] - 16-Dec-26
+
+### Added
+
+- New SKIP STACKS setting in MOD SETTINGS (on by default). When it's on, the hotkey sweep leaves stacked items alone, like bundles made by Item Piles or Stack Manager. That goes for sticks, stones and custom list items, so the sweep only picks up single items and you don't pay calories for your stored bundles. Plants aren't affected. Turn it off if you want the sweep to pick up stacks like before.
+
 ## [1.2.1] - 14-Dec-26
 
 ### Changed
