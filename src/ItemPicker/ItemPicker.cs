@@ -109,7 +109,7 @@ namespace ItemPicker
                     if (!isStick && !isStone && !isCustom) continue;
                     if (customExclusions.Contains(prefabName)) continue;
 
-                    if (Settings.options.skipStacks && IsStack(foundItem)) continue;
+                    if (Settings.options.skipCarriedItems && foundItem.m_BeenInPlayerInventory) continue;
 
                     // read weight and distance before the item moves into the inventory
                     float weightKg = GetWeightKg(foundItem);
@@ -139,13 +139,6 @@ namespace ItemPicker
 
                 FinishSweep(state);
             }
-        }
-
-        // bundles from Item Piles are one item with more than one unit
-        private static bool IsStack(GearItem item)
-        {
-            StackableItem stack = item.GetComponent<StackableItem>();
-            return stack && stack.m_Units > 1;
         }
 
         // the sweep's last step: spend the calories, log it and show the one banner

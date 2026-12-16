@@ -54,9 +54,9 @@ namespace ItemPicker
 		[Description("Picks up any (valid) item listed in the ItemPickerCustomList.txt")]
 		public bool pickUpAdditionalItems = false;
 
-		[Name("SKIP STACKS")]
-		[Description("Leaves stacked items alone, like bundles made by Item Piles, so the sweep only picks up single items.")]
-		public bool skipStacks = true;
+		[Name("SKIP ITEMS YOU'VE CARRIED")]
+		[Description("Leaves items you've had in your inventory alone, like things you've placed or arranged at your base or Item Piles bundles, so the sweep only picks up items you've never owned.")]
+		public bool skipCarriedItems = true;
 
 		[Name("HARVEST PLANTS")]
 		[Description("Also harvests plants in the radius, like reishi mushrooms, rose hips, cattails and old man's beard. It takes as long as harvesting them by hand and needs the usual tool.")]
