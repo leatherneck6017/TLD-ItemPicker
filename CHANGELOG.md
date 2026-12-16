@@ -9,6 +9,10 @@ All notable changes to **Item Picker** will be documented in this file.
 - New SKIP STACKS setting in MOD SETTINGS (on by default). When it's on, the hotkey sweep leaves stacked items alone, like bundles made by Item Piles or Stack Manager. That goes for sticks, stones and custom list items, so the sweep only picks up single items and you don't pay calories for your stored bundles. Plants aren't affected. Turn it off if you want the sweep to pick up stacks like before.
 - You can now exclude items in `Mods/ItemPicker/ItemPickerCustomList.txt` by starting a line with `!`, like `!GEAR_Stone`. The hotkey sweep never picks up that exact item, whether it's a stick, a stone or a custom list item, so it isn't counted or charged either. Exclusions use the exact GEAR_ name, ignore case and "(Clone)", always win over the list, and work even when ENABLE CUSTOM ITEM LIST is off. Plants aren't affected.
 
+### Changed
+
+- The setting descriptions in MOD SETTINGS are no longer in all caps, and the SHOW PICKUP MESSAGES description now matches the single banner per sweep.
+
 ## [1.2.1] - 14-Dec-26
 
 ### Changed

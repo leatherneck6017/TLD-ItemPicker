@@ -31,22 +31,22 @@ namespace ItemPicker
 		public float pickupRadius = 2.0f;
 
 		[Name("CALORIE COST")]
-		[Description("CALORIES PER ITEM, AS BASE / PER KG / PER METER. LIGHT 1/5/0.5, REALISTIC 2/10/1, HARDCORE 4/20/2. CUSTOM USES THE SLIDERS")]
+		[Description("Calories per item, as base / per kg / per meter. Light 1/5/0.5, Realistic 2/10/1, Hardcore 4/20/2. Custom uses the sliders below.")]
 		[Choice("Light", "Realistic", "Hardcore", "Custom")]
 		public int calorieCostPreset = PresetRealistic;
 
 		[Name("BASE CALORIE COST")]
-		[Description("CALORIES SPENT FOR EACH ITEM YOU PICK UP, BEFORE WEIGHT AND DISTANCE")]
+		[Description("Calories spent for each item you pick up, before weight and distance.")]
 		[Slider(1f, 25f)]
 		public float calorieCostBase = 2f;
 
 		[Name("CALORIE COST PER KG")]
-		[Description("EXTRA CALORIES FOR EACH KG THE PICKED UP ITEM WEIGHS")]
+		[Description("Extra calories for each kg the picked up item weighs.")]
 		[Slider(0.1f, 50f)]
 		public float calorieCostPerKg = 10f;
 
 		[Name("CALORIE COST PER METER")]
-		[Description("EXTRA CALORIES FOR EACH METER BETWEEN YOU AND THE PICKED UP ITEM")]
+		[Description("Extra calories for each meter between you and the picked up item.")]
 		[Slider(0.1f, 10f)]
 		public float calorieCostPerMeter = 1f;
 
@@ -59,7 +59,7 @@ namespace ItemPicker
 		public bool skipStacks = true;
 
 		[Name("HARVEST PLANTS")]
-		[Description("ALSO HARVESTS PLANTS IN RADIUS, LIKE REISHI MUSHROOMS, ROSE HIPS, CATTAILS AND OLD MAN'S BEARD. TAKES THE SAME TIME AS HARVESTING THEM BY HAND AND NEEDS THE USUAL TOOL")]
+		[Description("Also harvests plants in the radius, like reishi mushrooms, rose hips, cattails and old man's beard. It takes as long as harvesting them by hand and needs the usual tool.")]
 		public bool harvestPlants = false;
 
 		[Section("Other")]
@@ -69,7 +69,7 @@ namespace ItemPicker
 		public bool skipInspect = false;
 
 		[Name("SHOW PICKUP MESSAGES")]
-		[Description("SHOWS THE GAME'S PICKUP BANNER FOR EACH TYPE OF ITEM YOU PICKED UP, LIKE STICK (6), STONE (2) (-30 CAL)")]
+		[Description("Shows the game's pickup banner after a sweep, like STICK (6), STONE (2) (-30 CAL).")]
 		public bool showPickupMessages = true;
 
 		[Name("Skip every item inspection")]
