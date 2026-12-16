@@ -78,7 +78,7 @@ Open OPTIONS > MOD SETTINGS > ITEM PICKER. Settings are saved in `Mods/ItemPicke
 - CALORIE COST (default REALISTIC): LIGHT, REALISTIC, HARDCORE or CUSTOM. See Calorie Cost above.
 - BASE CALORIE COST, CALORIE COST PER KG, CALORIE COST PER METER: your own rates. Only show up when CALORIE COST is set to CUSTOM.
 - ENABLE CUSTOM ITEM LIST (default off): also picks up the items listed in `Mods/ItemPicker/ItemPickerCustomList.txt`.
-- SKIP STACKS (default on): leaves stacked items alone, like bundles made by Item Piles or Stack Manager, so the sweep only picks up single items.
+- SKIP STACKS (default on): leaves stacked items alone, like bundles made by Item Piles, so the sweep only picks up single items.
 - HARVEST PLANTS (default off): also harvests plants in range, like reishi mushrooms, rose hips, cattails and old man's beard. See Harvesting Plants above.
 - SKIP INSPECTION ON PICK UP (default off): skips the inspection screen when you pick up sticks and stones by hand.
 - SHOW PICKUP MESSAGES (default on): shows the PICKED UP banner after a sweep.

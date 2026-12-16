@@ -141,7 +141,7 @@ namespace ItemPicker
             }
         }
 
-        // bundles from Item Piles or Stack Manager are one item with more than one unit
+        // bundles from Item Piles are one item with more than one unit
         private static bool IsStack(GearItem item)
         {
             StackableItem stack = item.GetComponent<StackableItem>();

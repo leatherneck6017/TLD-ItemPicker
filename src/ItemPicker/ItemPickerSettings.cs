@@ -55,7 +55,7 @@ namespace ItemPicker
 		public bool pickUpAdditionalItems = false;
 
 		[Name("SKIP STACKS")]
-		[Description("Leaves stacked items alone, like bundles made by Item Piles or Stack Manager, so the sweep only picks up single items.")]
+		[Description("Leaves stacked items alone, like bundles made by Item Piles, so the sweep only picks up single items.")]
 		public bool skipStacks = true;
 
 		[Name("HARVEST PLANTS")]
