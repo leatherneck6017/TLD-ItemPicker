@@ -2,6 +2,12 @@
 
 All notable changes to **Item Picker** will be documented in this file.
 
+## [1.2.3] - 19-Dec-26
+
+### Fixed
+
+- With SKIP ITEMS YOU'VE CARRIED on, arrows you fired and stones you threw were skipped by the hotkey sweep, because the game treats them as items you've carried. They now count as never owned again, so the sweep picks them back up. Thrown torches and flares are still skipped.
+
 ## [1.2.2] - 16-Dec-26
 
 ### Added
