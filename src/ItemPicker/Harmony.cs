@@ -61,6 +61,28 @@ namespace ItemPicker
 		}
 	}
 
+	// a fired arrow is a clone of the nocked inventory arrow and keeps m_BeenInPlayerInventory,
+	// so clear it or SKIP ITEMS YOU'VE CARRIED skips arrows you shot
+	[HarmonyPatch(typeof(ArrowItem), nameof(ArrowItem.Fire))]
+	internal static class ArrowItemFire
+	{
+		internal static void Postfix(ArrowItem __instance)
+		{
+			if (__instance?.m_GearItem != null) __instance.m_GearItem.m_BeenInPlayerInventory = false;
+		}
+	}
+
+	// a thrown stone is a clone of the inventory stone and keeps m_BeenInPlayerInventory, so clear it.
+	// only stones: thrown torches and flares stay skipped
+	[HarmonyPatch(typeof(PlayerManager), nameof(PlayerManager.InstantiateCopyOfThrownObject))]
+	internal static class PlayerManagerInstantiateCopyOfThrownObject
+	{
+		internal static void Postfix(GearItem __result)
+		{
+			if (__result != null && __result.m_StoneItem != null) __result.m_BeenInPlayerInventory = false;
+		}
+	}
+
 	// ESC cancels a running plant harvest instead of opening the pause menu
 	[HarmonyPatch(typeof(InputManager), nameof(InputManager.CanInvokePauseMenu))]
 	internal static class InputManagerCanInvokePauseMenu
